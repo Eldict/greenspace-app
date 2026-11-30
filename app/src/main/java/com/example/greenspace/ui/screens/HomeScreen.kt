@@ -1,8 +1,13 @@
 package com.example.greenspace.ui.screens
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
@@ -18,12 +23,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.greenspace.data.MyPlant
+import com.example.greenspace.data.PlantType
 
-// Home screen: top bar, an add button and the list of the user's plants.
+// Home screen: top bar, an add button and the grid of the user's plants.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     myPlants: List<MyPlant>,
+    plantTypes: List<PlantType>,
     onAddPlantClick: () -> Unit
 ) {
     Scaffold(
@@ -62,7 +69,23 @@ fun HomeScreen(
                     textAlign = TextAlign.Center
                 )
             }
+        } else {
+            // Two cards per row. The grid scrolls when there are many plants.
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                contentPadding = PaddingValues(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(myPlants, key = { it.id }) { myPlant ->
+                    // Find the plant type that matches this plant.
+                    val plantType = plantTypes.find { it.id == myPlant.plantTypeId }
+                    PlantCard(myPlant = myPlant, plantType = plantType)
+                }
+            }
         }
-        // The plant cards are added in the next step.
     }
 }

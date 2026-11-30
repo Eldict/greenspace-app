@@ -11,17 +11,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.greenspace.ui.theme.GreenSpaceTheme
-
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.greenspace.data.PlantDatabase
 import com.example.greenspace.data.PlantRepository
+import com.example.greenspace.ui.theme.GreenSpaceTheme
 import com.example.greenspace.viewmodel.PlantViewModel
 import com.example.greenspace.viewmodel.PlantViewModelFactory
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import com.example.greenspace.ui.screens.HomeScreen
-
+import com.example.greenspace.navigation.AppNavigation
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,11 +32,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val plantViewModel: PlantViewModel = viewModel(factory = viewModelFactory)
             GreenSpaceTheme {
-                val myPlants by plantViewModel.myPlants.collectAsState()
-                HomeScreen(
-                    myPlants = myPlants,
-                    onAddPlantClick = { }
-                )
+                AppNavigation(plantViewModel)
             }
         }
     }

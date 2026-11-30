@@ -35,7 +35,7 @@ abstract class PlantDatabase : RoomDatabase() {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         super.onCreate(db)
                         CoroutineScope(Dispatchers.IO).launch {
-                            instance?.plantDao()?.insertPlantTypes(defaultPlantTypes)
+                            instance?.plantDao()?.insertPlantTypes(loadPlantTypesFromJson(context))
                         }
                     }
                 }).build().also { instance = it }
