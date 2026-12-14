@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 // Holds the data the screens show and passes actions to the repository.
 class PlantViewModel(private val repository: PlantRepository) : ViewModel() {
@@ -39,6 +40,12 @@ class PlantViewModel(private val repository: PlantRepository) : ViewModel() {
     // Saves the location of a new photo for one plant.
     fun updatePhoto(plantId: Int, photoUri: String) {
         viewModelScope.launch { repository.updatePhotoUri(plantId, photoUri) }
+    }
+
+    // Saves the current light reading for one plant, with today's date.
+    fun saveLightReading(plantId: Int, lux: Int) {
+        val today = LocalDate.now().toString()
+        viewModelScope.launch { repository.updateLightReading(plantId, lux, today) }
     }
 
     // Deletes the plant and remembers it for Undo.

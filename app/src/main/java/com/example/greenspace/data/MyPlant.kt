@@ -22,5 +22,8 @@ data class MyPlant(
     val nickname: String,
     val photoUri: String?,
     val lastWateredDate: String,
-    val plantTypeId: Int
+    val plantTypeId: Int,
+    // The last saved light reading in lux and its date ("2026-12-14"). Empty (null) until the plant is checked.
+    val lastLightLux: Int? = null,
+    val lastLightDate: String? = null
 )

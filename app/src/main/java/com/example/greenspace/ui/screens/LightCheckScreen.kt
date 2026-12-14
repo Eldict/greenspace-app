@@ -1,10 +1,5 @@
 package com.example.greenspace.ui.screens
 
-import android.content.Context
-import android.hardware.Sensor
-import android.hardware.SensorEvent
-import android.hardware.SensorEventListener
-import android.hardware.SensorManager
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
@@ -12,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,14 +20,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -55,59 +47,45 @@ fun minimumLuxFor(lightNeed: String): Float {
     }
 }
 
+// The most light (in lux) each light need is happy with. Above this, direct sun can burn the leaves.
+// High light plants (like cacti and jade) have no top limit.
+fun maximumLuxFor(lightNeed: String): Float {
+    return when (lightNeed) {
+        "Low" -> 10000f
+        "Medium" -> 20000f
+        else -> Float.MAX_VALUE
+    }
+}
+
 // Turns a lux reading into words, so the level is not shown by colour alone.
 fun lightLevelName(lux: Float): String {
     return when {
         lux < 500f -> "Too dark for most plants"
         lux < 2500f -> "Low light"
         lux < 10000f -> "Medium light"
-        else -> "Bright light"
+        lux < 20000f -> "Bright light"
+        else -> "Direct sun"
     }
 }
 
-// Light Check screen: reads the phone's light sensor and says which plants would like this spot.
+// Says in words if a light reading suits a plant with this light need.
+fun lightVerdict(lux: Float, lightNeed: String): String {
+    return when {
+        lux < minimumLuxFor(lightNeed) -> "Too dark here"
+        lux > maximumLuxFor(lightNeed) -> "Too bright here"
+        else -> "Good spot"
+    }
+}
+
+// Light tab: a list of the user's plants. Tapping one opens its own light check.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LightCheckScreen(
     myPlants: List<MyPlant>,
     plantTypes: List<PlantType>,
+    onPlantClick: (plantId: Int) -> Unit,
     onTabClick: (route: String) -> Unit
 ) {
-    val context = LocalContext.current
-    // The latest reading in lux. Null until the first reading arrives.
-    var lightValue by remember { mutableStateOf<Float?>(null) }
-    // Some phones have no light sensor, so check before using it.
-    val hasLightSensor = remember {
-        val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
-        sensorManager.getDefaultSensor(Sensor.TYPE_LIGHT) != null
-    }
-
-    // Listen to the sensor only while this screen is open (Lecture 6 pattern).
-    DisposableEffect(Unit) {
-        val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
-        val lightSensor = sensorManager.getDefaultSensor(Sensor.TYPE_LIGHT)
-        val lightSensorListener = object : SensorEventListener {
-            override fun onSensorChanged(event: SensorEvent?) {
-                if (event != null) {
-                    lightValue = event.values[0]
-                }
-            }
-
-            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
-        }
-        if (lightSensor != null) {
-            sensorManager.registerListener(
-                lightSensorListener,
-                lightSensor,
-                SensorManager.SENSOR_DELAY_NORMAL
-            )
-        }
-        onDispose {
-            // Stop listening when the screen closes, to save battery.
-            sensorManager.unregisterListener(lightSensorListener)
-        }
-    }
-
     Scaffold(
         topBar = {
             TopAppBar(
@@ -125,36 +103,83 @@ fun LightCheckScreen(
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                text = "Put the phone where the plant stands, screen facing up.",
-                style = MaterialTheme.typography.bodyLarge
-            )
-
-            val currentLux = lightValue
-            if (!hasLightSensor) {
+            if (myPlants.isEmpty()) {
                 Text(
-                    text = "This phone has no light sensor, so the light check cannot work here.",
+                    text = "Add a plant first, then check its light here.",
                     style = MaterialTheme.typography.bodyLarge
                 )
-            } else if (currentLux == null) {
-                Text(text = "Reading the light...", style = MaterialTheme.typography.bodyLarge)
             } else {
-                LightReadingCard(lux = currentLux)
-
-                if (myPlants.isNotEmpty()) {
-                    Text(text = "Your plants here", style = MaterialTheme.typography.titleLarge)
-                    myPlants.forEach { myPlant ->
-                        val plantType = plantTypes.find { it.id == myPlant.plantTypeId }
-                        if (plantType != null) {
-                            PlantLightVerdict(myPlant = myPlant, plantType = plantType, lux = currentLux)
-                        }
+                Text(
+                    text = "Pick a plant to check the light where it stands.",
+                    style = MaterialTheme.typography.bodyLarge
+                )
+                myPlants.forEach { myPlant ->
+                    val plantType = plantTypes.find { it.id == myPlant.plantTypeId }
+                    if (plantType != null) {
+                        PlantLightRow(
+                            myPlant = myPlant,
+                            plantType = plantType,
+                            onClick = { onPlantClick(myPlant.id) }
+                        )
                     }
                 }
             }
         }
     }
+}
+
+// One plant in the Light list: name, type and its saved result (or "Not checked yet").
+@Composable
+fun PlantLightRow(myPlant: MyPlant, plantType: PlantType, onClick: () -> Unit) {
+    val savedLux = myPlant.lastLightLux
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = myPlant.nickname, style = MaterialTheme.typography.titleMedium)
+                Text(text = plantType.name, style = MaterialTheme.typography.bodyMedium)
+            }
+            if (savedLux == null) {
+                Text(
+                    text = "Not checked yet",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                Column(horizontalAlignment = Alignment.End) {
+                    LightVerdictText(
+                        verdict = lightVerdict(savedLux.toFloat(), plantType.lightNeed),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Text(text = "$savedLux lux", style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+    }
+}
+
+// "Good spot" in green, "Too dark here" or "Too bright here" in the theme's error colour. The words say it too.
+@Composable
+fun LightVerdictText(verdict: String, style: TextStyle) {
+    val isGood = verdict == "Good spot"
+    Text(
+        text = verdict,
+        style = style,
+        fontWeight = FontWeight.Medium,
+        color = if (isGood) MaterialTheme.colorScheme.onPrimaryContainer
+        else MaterialTheme.colorScheme.error
+    )
 }
 
 // The big reading: the level in words and the number of lux. The colour fades as the light changes.
@@ -196,28 +221,5 @@ fun LightReadingCard(lux: Float) {
                 fontWeight = FontWeight.Medium
             )
         }
-    }
-}
-
-// One line per plant: is this spot bright enough for it?
-@Composable
-fun PlantLightVerdict(myPlant: MyPlant, plantType: PlantType, lux: Float) {
-    val isBrightEnough = lux >= minimumLuxFor(plantType.lightNeed)
-    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = myPlant.nickname, style = MaterialTheme.typography.titleMedium)
-            Text(
-                text = "Likes: ${lightMessage(plantType.lightNeed)}",
-                style = MaterialTheme.typography.bodyMedium
-            )
-        }
-        Text(
-            text = if (isBrightEnough) "Good spot" else "Too dark here",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Medium,
-            // Green for a good spot, the theme's error colour for too dark. The words say it too.
-            color = if (isBrightEnough) MaterialTheme.colorScheme.onPrimaryContainer
-            else MaterialTheme.colorScheme.error
-        )
     }
 }

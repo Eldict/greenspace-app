@@ -13,7 +13,7 @@ A lot of people buy an indoor plant and lose it within a few weeks because they 
 - **Home:** my plants as a grid of cards. Plants that need water today or are overdue are shown first under "Needs water today". Each card says in words how many days are left, and the plant block changes colour and tilts as the day gets closer.
 - **Add plant:** type a nickname and pick the plant type from a list of 50 plants with pictures, so you do not need to know the name.
 - **Plant details:** how often to water, how much light it likes and when it was last watered. "Watered today" saves today's date, with a small water splash and a short vibration. You can take a photo of your own plant with the camera, and delete a plant with Undo.
-- **Light check:** uses the phone's light sensor to show the light in lux and says for each of my plants if the spot is bright enough.
+- **Light check:** pick one of my plants, put the phone where it stands and the light sensor shows the light in lux and says if it is a good spot for that plant, too dark or too bright (direct sun). "Save reading" keeps the result on that plant, so each plant has its own saved reading with a date.
 - **Settings:** turn the daily watering reminder on or off, pick the time and send a test reminder.
 - **Daily reminder:** a notification once a day that names the plants that need water.
 - Works offline, no account. Follows the phone's dark mode. Screen reader labels and big touch targets.
@@ -41,6 +41,8 @@ The app uses a Room database with two tables.
 | nickname | name the user gives the plant |
 | photoUri | the user's own photo |
 | lastWateredDate | date it was last watered |
+| lastLightLux | last saved light reading in lux (empty until checked) |
+| lastLightDate | date of the last saved light reading |
 | plantTypeId | links to PlantType (foreign key) |
 
 
@@ -52,7 +54,7 @@ The watering and light values for the 50 plants in `app/src/main/assets/plants.j
 
 - Light: "full sun" or "a sunny window" became High, "bright indirect" or "filtered" light became Medium, and "prefers shade" or "low light" became Low.
 - Watering: the source does not give a number of days. It says things like "keep the soil moist" or "let the soil dry out between waterings". I turned that into a rough number of days (about 4 to 7 days for moist, 7 to 10 days for "let the top dry", 14 to 21 days for "let it dry completely"). So the days are a guide, not an exact rule.
-- Light Check: a plant counts as happy from 500 lux (Low), 2500 lux (Medium) or 10000 lux (High). This follows the usual extension guidance of about 50, 250 and 1000 foot-candles for low, medium and high light indoors.
+- Light Check: a plant counts as happy from 500 lux (Low), 2500 lux (Medium) or 10000 lux (High). This follows the usual extension guidance of about 50, 250 and 1000 foot-candles for low, medium and high light indoors. Above 10000 lux (Low) or 20000 lux (Medium) the app says "Too bright here", because the source warns that direct sun can scorch these plants (for example the peace lily and fiddle leaf fig pages). High light plants have no top limit. These limits are a rough guide too.
 
 ## Plant pictures
 
@@ -82,4 +84,4 @@ The small plant pictures in the Add Plant list are free photos from Wikimedia Co
 
 ## Status
 
-Finished for Assignment 2. All screens from the proposal work: Home, Add Plant, Plant Details (Watered today, camera photo, delete with Undo), Light Check and Settings, plus the daily watering reminder, dark mode and 50 plants with pictures. Plant care values were checked against NC State Extension.
+Finished for Assignment 2. All screens from the proposal work: Home, Add Plant, Plant Details (Watered today, camera photo, delete with Undo), Light Check (live reading for each plant, too dark or too bright, saved reading per plant) and Settings, plus the daily watering reminder, dark mode and 50 plants with pictures. Plant care values were checked against NC State Extension. The database is on version 2 (light reading columns added to MyPlant).

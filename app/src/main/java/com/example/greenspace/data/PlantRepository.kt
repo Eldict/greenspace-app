@@ -27,4 +27,7 @@ class PlantRepository(private val plantDao: PlantDao) {
 
     suspend fun updateLastWateredDate(plantId: Int, newDate: String) =
         plantDao.updateLastWateredDate(plantId, newDate)
+
+    suspend fun updateLightReading(plantId: Int, lux: Int, date: String) =
+        plantDao.updateLightReading(plantId, lux, date)
 }

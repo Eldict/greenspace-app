@@ -12,4 +12,10 @@ object Routes {
 
     // Builds the real route for one plant.
     fun plantDetails(plantId: Int) = "plant_details/$plantId"
+
+    // Light check for one plant, for example "plant_light/3".
+    const val PLANT_LIGHT = "plant_light/{plantId}"
+
+    // Builds the real light check route for one plant.
+    fun plantLight(plantId: Int) = "plant_light/$plantId"
 }

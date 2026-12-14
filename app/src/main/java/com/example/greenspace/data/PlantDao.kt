@@ -53,4 +53,8 @@ interface PlantDao {
     // Saves a new "last watered" date for one plant.
     @Query("UPDATE my_plant SET lastWateredDate = :newDate WHERE id = :plantId")
     suspend fun updateLastWateredDate(plantId: Int, newDate: String)
+
+    // Saves a light reading (lux and date) for one plant. Other plants keep their own reading.
+    @Query("UPDATE my_plant SET lastLightLux = :lux, lastLightDate = :date WHERE id = :plantId")
+    suspend fun updateLightReading(plantId: Int, lux: Int, date: String)
 }

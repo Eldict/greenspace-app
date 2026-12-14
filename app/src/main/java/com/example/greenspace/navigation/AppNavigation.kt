@@ -20,6 +20,7 @@ import com.example.greenspace.ui.screens.HomeScreen
 import com.example.greenspace.ui.screens.LightCheckScreen
 import com.example.greenspace.ui.screens.SettingsScreen
 import com.example.greenspace.ui.screens.PlantDetailsScreen
+import com.example.greenspace.ui.screens.PlantLightScreen
 import com.example.greenspace.viewmodel.PlantViewModel
 import com.example.greenspace.viewmodel.SettingsViewModel
 import java.time.LocalDate
@@ -67,6 +68,7 @@ fun AppNavigation(plantViewModel: PlantViewModel, settingsViewModel: SettingsVie
             LightCheckScreen(
                 myPlants = myPlants,
                 plantTypes = plantTypes,
+                onPlantClick = { plantId -> navController.navigate(Routes.plantLight(plantId)) },
                 onTabClick = { route -> openTab(navController, route) }
             )
         }
@@ -115,6 +117,25 @@ fun AppNavigation(plantViewModel: PlantViewModel, settingsViewModel: SettingsVie
                         plantViewModel.deletePlant(myPlant)
                         // Back to Home, where the Undo message shows.
                         navController.popBackStack()
+                    }
+                },
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+        composable(
+            route = Routes.PLANT_LIGHT,
+            arguments = listOf(navArgument("plantId") { type = NavType.IntType })
+        ) { backStackEntry ->
+            // Same idea as details: read the id from the route and find the plant.
+            val plantId = backStackEntry.arguments?.getInt("plantId")
+            val myPlant = myPlants.find { it.id == plantId }
+            val plantType = plantTypes.find { it.id == myPlant?.plantTypeId }
+            PlantLightScreen(
+                myPlant = myPlant,
+                plantType = plantType,
+                onSaveReading = { lux ->
+                    if (myPlant != null) {
+                        plantViewModel.saveLightReading(myPlant.id, lux)
                     }
                 },
                 onBackClick = { navController.popBackStack() }
