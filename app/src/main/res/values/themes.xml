@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.GreenSpace" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- The splash screen (Android 12 and newer): leaf green background with the cream leaf icon. -->
+    <style name="Theme.GreenSpace" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowSplashScreenBackground">@color/leaf_green</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+    </style>
 </resources>

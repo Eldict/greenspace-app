@@ -10,15 +10,13 @@ A lot of people buy an indoor plant and lose it within a few weeks because they 
 
 ## What the app does
 
-- Shows your plants on a home screen as a grid of cards.
-
-- Lets you add a plant by taking a photo and picking the plant type from pictures, so you do not need to know its name.
-
-- Shows each plant's details: how often to water it, how much light it needs and when it was last watered.
-
-- Checks the light in the room using the phone's light sensor.
-
-- Sends a daily watering reminder.
+- **Home:** my plants as a grid of cards. Plants that need water today or are overdue are shown first under "Needs water today". Each card says in words how many days are left, and the plant block changes colour and tilts as the day gets closer.
+- **Add plant:** type a nickname and pick the plant type from a list of 50 plants with pictures, so you do not need to know the name.
+- **Plant details:** how often to water, how much light it likes and when it was last watered. "Watered today" saves today's date, with a small water splash and a short vibration. You can take a photo of your own plant with the camera, and delete a plant with Undo.
+- **Light check:** uses the phone's light sensor to show the light in lux and says for each of my plants if the spot is bright enough.
+- **Settings:** turn the daily watering reminder on or off, pick the time and send a test reminder.
+- **Daily reminder:** a notification once a day that names the plants that need water.
+- Works offline, no account. Follows the phone's dark mode. Screen reader labels and big touch targets.
 
 ## Database
 
@@ -31,8 +29,8 @@ The app uses a Room database with two tables.
 | id | unique number |
 | name | plant name |
 | waterEveryDays | how many days between watering |
-| lightNeed | for example full shade or moderate |
-| imageName | name of the picture for this plant |
+| lightNeed | Low, Medium or High |
+| imageName | name of the picture for this plant (in assets/plant_pictures) |
 
 
 **MyPlant** (the plants the user owns)
@@ -48,6 +46,18 @@ The app uses a Room database with two tables.
 
 One plant type can have many of the user's plants.
 
+## Where the plant care values come from
+
+The watering and light values for the 50 plants in `app/src/main/assets/plants.json` were checked against the NC State Extension Gardener Plant Toolbox (https://plants.ces.ncsu.edu/) in December 2026. I changed 18 values that did not match it.
+
+- Light: "full sun" or "a sunny window" became High, "bright indirect" or "filtered" light became Medium, and "prefers shade" or "low light" became Low.
+- Watering: the source does not give a number of days. It says things like "keep the soil moist" or "let the soil dry out between waterings". I turned that into a rough number of days (about 4 to 7 days for moist, 7 to 10 days for "let the top dry", 14 to 21 days for "let it dry completely"). So the days are a guide, not an exact rule.
+- Light Check: a plant counts as happy from 500 lux (Low), 2500 lux (Medium) or 10000 lux (High). This follows the usual extension guidance of about 50, 250 and 1000 foot-candles for low, medium and high light indoors.
+
+## Plant pictures
+
+The small plant pictures in the Add Plant list are free photos from Wikimedia Commons. The photographer and licence of each one are listed in [docs/image-credits.md](docs/image-credits.md).
+
 ## Tech
 
 - Kotlin
@@ -58,7 +68,13 @@ One plant type can have many of the user's plants.
 
 - ViewModel
 
-- WorkManager (daily reminder)
+- Navigation Compose
+
+- WorkManager (daily reminder) and notifications
+
+- SharedPreferences (reminder settings)
+
+- Coil (shows photos)
 
 - Light sensor and camera
 
@@ -66,5 +82,4 @@ One plant type can have many of the user's plants.
 
 ## Status
 
-Work in progress. Done so far: Room database (PlantType and MyPlant tables), 50 built-in plants loaded from a JSON file, repository and ViewModel, colour theme, Home screen with plant cards, Add Plant screen and navigation. Still to do: Plant Details, plant pictures, camera, light check, settings and the daily watering reminder.
-
+Finished for Assignment 2. All screens from the proposal work: Home, Add Plant, Plant Details (Watered today, camera photo, delete with Undo), Light Check and Settings, plus the daily watering reminder, dark mode and 50 plants with pictures. Plant care values were checked against NC State Extension.

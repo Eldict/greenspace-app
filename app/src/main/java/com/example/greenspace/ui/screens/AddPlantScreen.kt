@@ -1,29 +1,41 @@
 package com.example.greenspace.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.greenspace.ui.theme.greenSpaceTopBarColors
+import coil.compose.AsyncImage
+import com.example.greenspace.R
 import com.example.greenspace.data.PlantType
 
 // Add Plant screen: type a nickname, pick a plant type, save.
@@ -31,7 +43,8 @@ import com.example.greenspace.data.PlantType
 @Composable
 fun AddPlantScreen(
     plantTypes: List<PlantType>,
-    onSave: (nickname: String, plantTypeId: Int) -> Unit
+    onSave: (nickname: String, plantTypeId: Int) -> Unit,
+    onBackClick: () -> Unit
 ) {
     var nickname by remember { mutableStateOf("") }
     var selectedTypeId by remember { mutableStateOf<Int?>(null) }
@@ -40,10 +53,17 @@ fun AddPlantScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Add plant") },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary
-                )
+                // Back to Home without saving.
+                navigationIcon = {
+                    // An arrow icon. contentDescription lets screen readers say "Back".
+                    IconButton(onClick = onBackClick) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_arrow_back),
+                            contentDescription = "Back"
+                        )
+                    }
+                },
+                colors = greenSpaceTopBarColors()
             )
         }
     ) { innerPadding ->
@@ -71,23 +91,42 @@ fun AddPlantScreen(
             LazyColumn(modifier = Modifier.weight(1f)) {
                 items(plantTypes, key = { it.id }) { plantType ->
                     val isSelected = plantType.id == selectedTypeId
+                    // At least 48dp tall so it is easy to tap. The chosen row gets a pale green background.
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(
+                                if (isSelected) MaterialTheme.colorScheme.primaryContainer
+                                else Color.Transparent
+                            )
                             .clickable { selectedTypeId = plantType.id }
-                            .padding(vertical = 12.dp)
+                            .padding(horizontal = 12.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
+                        // Small picture of the plant type from the assets folder, so it can be found by its look.
+                        // No contentDescription: the name next to it is read out already.
+                        AsyncImage(
+                            model = "file:///android_asset/plant_pictures/${plantType.imageName}.jpg",
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                        )
                         // A tick as well as bold text, so it is not shown by style alone.
                         Text(
                             text = if (isSelected) "✓ ${plantType.name}" else plantType.name,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                            style = MaterialTheme.typography.bodyLarge
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.padding(start = 12.dp)
                         )
                     }
                 }
             }
 
-            Button(
+            SquishyButton(
                 onClick = { onSave(nickname.trim(), selectedTypeId!!) },
                 // Save only works when a nickname and a type are chosen.
                 enabled = nickname.isNotBlank() && selectedTypeId != null,

@@ -1,6 +1,7 @@
 package com.example.greenspace.data
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
@@ -25,6 +26,14 @@ interface PlantDao {
     @Query("SELECT * FROM my_plant")
     fun getAllMyPlants(): Flow<List<MyPlant>>
 
+    // All of the user's plants once, without live updates. Used by the daily reminder.
+    @Query("SELECT * FROM my_plant")
+    suspend fun getMyPlantsOnce(): List<MyPlant>
+
+    // All plant types once, without live updates. Used by the daily reminder.
+    @Query("SELECT * FROM plant_type")
+    suspend fun getPlantTypesOnce(): List<PlantType>
+
     // One plant by its id, for the details screen.
     @Query("SELECT * FROM my_plant WHERE id = :plantId")
     suspend fun getMyPlant(plantId: Int): MyPlant?
@@ -32,6 +41,14 @@ interface PlantDao {
     // Adds one plant the user owns.
     @Insert
     suspend fun insertMyPlant(myPlant: MyPlant)
+
+    // Saves where the plant's photo is stored.
+    @Query("UPDATE my_plant SET photoUri = :photoUri WHERE id = :plantId")
+    suspend fun updatePhotoUri(plantId: Int, photoUri: String)
+
+    // Removes one plant the user owns.
+    @Delete
+    suspend fun deleteMyPlant(myPlant: MyPlant)
 
     // Saves a new "last watered" date for one plant.
     @Query("UPDATE my_plant SET lastWateredDate = :newDate WHERE id = :plantId")

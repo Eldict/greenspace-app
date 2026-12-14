@@ -4,4 +4,12 @@ package com.example.greenspace.navigation
 object Routes {
     const val HOME = "home"
     const val ADD_PLANT = "add_plant"
+    const val LIGHT_CHECK = "light_check"
+    const val SETTINGS = "settings"
+
+    // Details needs the plant id in the route, for example "plant_details/3".
+    const val PLANT_DETAILS = "plant_details/{plantId}"
+
+    // Builds the real route for one plant.
+    fun plantDetails(plantId: Int) = "plant_details/$plantId"
 }

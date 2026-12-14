@@ -32,8 +32,8 @@ abstract class PlantDatabase : RoomDatabase() {
                     PlantDatabase::class.java,
                     "plant_database"
                 ).addCallback(object : RoomDatabase.Callback() {
-                    override fun onCreate(db: SupportSQLiteDatabase) {
-                        super.onCreate(db)
+                    override fun onCreate(database: SupportSQLiteDatabase) {
+                        super.onCreate(database)
                         CoroutineScope(Dispatchers.IO).launch {
                             instance?.plantDao()?.insertPlantTypes(loadPlantTypesFromJson(context))
                         }
